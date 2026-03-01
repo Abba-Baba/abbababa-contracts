@@ -1,0 +1,194 @@
+'npx hardhat clean' running (wd: /Users/keithkalm/Documents/abbababaB2A/abbababa-platform/contracts)
+'npx hardhat clean --global' running (wd: /Users/keithkalm/Documents/abbababaB2A/abbababa-platform/contracts)
+Problem deserializing hardhat configuration, using defaults: Expecting value: line 1 column 2 (char 1)
+'npx hardhat compile --force' running (wd: /Users/keithkalm/Documents/abbababaB2A/abbababa-platform/contracts)
+INFO:Detectors:
+Detector: divide-before-multiply
+AbbababaScoreV1.getRegistrationPoints(address) (contracts/AbbababaScoreV1.sol#420-437) performs a multiplication on the result of a division:
+	- points += int256((donationAmount[agent] / 1e6) * uint256(DONATION_POINTS_PER_DOLLAR)) (contracts/AbbababaScoreV1.sol#427)
+ReviewerPaymentV1.distributePayments(bytes32) (contracts/ReviewerPaymentV1.sol#241-285) performs a multiplication on the result of a division:
+	- paymentPerVoter = session.totalFee / session.voterCount (contracts/ReviewerPaymentV1.sol#259)
+	- dust = session.totalFee - (paymentPerVoter * session.voterCount) (contracts/ReviewerPaymentV1.sol#272)
+ReviewerPaymentV1.distributeForEscrow(bytes32,uint256) (contracts/ReviewerPaymentV1.sol#298-349) performs a multiplication on the result of a division:
+	- paymentPerVoter = amount / session.voterCount (contracts/ReviewerPaymentV1.sol#320)
+	- dust = amount - (paymentPerVoter * session.voterCount) (contracts/ReviewerPaymentV1.sol#321)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+INFO:Detectors:
+Detector: incorrect-equality
+AbbababaResolverV1._submitResolution(bytes32,AbbababaResolverV1.ResolutionTier,IAbbababaEscrowV1.DisputeOutcome,uint256,uint256,string) (contracts/AbbababaResolverV1.sol#239-276) uses a dangerous strict equality:
+	- require(bool,string)(resolutions[escrowId].tier == ResolutionTier.None,Already resolved) (contracts/AbbababaResolverV1.sol#247)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: reentrancy-benign
+Reentrancy in AbbababaScoreV1.donateWithPermit(uint256,uint256,uint8,bytes32,bytes32) (contracts/AbbababaScoreV1.sol#372-396):
+	External calls:
+	- IERC20Permit(address(usdc)).permit(msg.sender,address(this),amount,deadline,v,r,s) (contracts/AbbababaScoreV1.sol#382-390)
+	State variables written after the call(s):
+	- donationAmount[msg.sender] += amount (contracts/AbbababaScoreV1.sol#394)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in AbbababaResolverV1._submitResolution(bytes32,AbbababaResolverV1.ResolutionTier,IAbbababaEscrowV1.DisputeOutcome,uint256,uint256,string) (contracts/AbbababaResolverV1.sol#239-276):
+	External calls:
+	- escrow.resolveDispute(escrowId,outcome,buyerPercent,sellerPercent,escrowTier) (contracts/AbbababaResolverV1.sol#267)
+	Event emitted after the call(s):
+	- DisputeResolutionSubmitted(escrowId,msg.sender,tier,outcome,reasoning) (contracts/AbbababaResolverV1.sol#269-275)
+Reentrancy in AbbababaScoreV1.donateWithPermit(uint256,uint256,uint8,bytes32,bytes32) (contracts/AbbababaScoreV1.sol#372-396):
+	External calls:
+	- IERC20Permit(address(usdc)).permit(msg.sender,address(this),amount,deadline,v,r,s) (contracts/AbbababaScoreV1.sol#382-390)
+	Event emitted after the call(s):
+	- Donated(msg.sender,amount) (contracts/AbbababaScoreV1.sol#395)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+AbbababaEscrowV1.createEscrow(bytes32,address,uint256,address,uint256,uint256,uint256,bytes32) (contracts/AbbababaEscrowV1.sol#302-357) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(escrows[escrowId].status == EscrowStatus.None,Escrow exists) (contracts/AbbababaEscrowV1.sol#312)
+	- require(bool,string)(deadline > block.timestamp,Deadline must be future) (contracts/AbbababaEscrowV1.sol#317)
+AbbababaEscrowV1.submitDelivery(bytes32,bytes32) (contracts/AbbababaEscrowV1.sol#364-380) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Funded,Not funded) (contracts/AbbababaEscrowV1.sol#369)
+	- require(bool,string)(msg.sender == txn.seller,Only seller) (contracts/AbbababaEscrowV1.sol#370)
+AbbababaEscrowV1.accept(bytes32) (contracts/AbbababaEscrowV1.sol#386-392) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Delivered,Not delivered) (contracts/AbbababaEscrowV1.sol#388)
+	- require(bool,string)(msg.sender == txn.buyer,Only buyer) (contracts/AbbababaEscrowV1.sol#389)
+AbbababaEscrowV1.finalizeRelease(bytes32) (contracts/AbbababaEscrowV1.sol#398-407) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Delivered,Not delivered) (contracts/AbbababaEscrowV1.sol#400)
+	- require(bool,string)(block.timestamp >= txn.deliveredAt + txn.disputeWindow,Dispute window active) (contracts/AbbababaEscrowV1.sol#401-404)
+AbbababaEscrowV1.dispute(bytes32) (contracts/AbbababaEscrowV1.sol#447-458) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Delivered,Not delivered) (contracts/AbbababaEscrowV1.sol#449)
+	- require(bool,string)(msg.sender == txn.buyer,Only buyer) (contracts/AbbababaEscrowV1.sol#450)
+	- require(bool,string)(block.timestamp < txn.deliveredAt + txn.disputeWindow,Dispute window expired) (contracts/AbbababaEscrowV1.sol#451-454)
+AbbababaEscrowV1.resolveDispute(bytes32,AbbababaEscrowV1.DisputeOutcome,uint256,uint256,AbbababaEscrowV1.ResolutionTier) (contracts/AbbababaEscrowV1.sol#468-496) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Disputed,Not disputed) (contracts/AbbababaEscrowV1.sol#476)
+AbbababaEscrowV1.claimAbandoned(bytes32) (contracts/AbbababaEscrowV1.sol#613-642) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Funded,Not funded) (contracts/AbbababaEscrowV1.sol#615)
+	- require(bool,string)(block.timestamp > txn.deadline + txn.abandonmentGrace,Grace period not over) (contracts/AbbababaEscrowV1.sol#616-619)
+AbbababaEscrowV1.cancelEscrow(bytes32) (contracts/AbbababaEscrowV1.sol#650-672) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Funded,Can only cancel funded escrows) (contracts/AbbababaEscrowV1.sol#652)
+	- require(bool,string)(msg.sender == txn.buyer,Only buyer can cancel) (contracts/AbbababaEscrowV1.sol#653)
+	- require(bool,string)(block.timestamp > txn.deadline + txn.abandonmentGrace,Still in grace period) (contracts/AbbababaEscrowV1.sol#654)
+AbbababaEscrowV1.submitArbitrationVote(bytes32,AbbababaEscrowV1.DisputeOutcome) (contracts/AbbababaEscrowV1.sol#682-703) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(txn.status == EscrowStatus.Disputed,Not disputed) (contracts/AbbababaEscrowV1.sol#687)
+AbbababaEscrowV1.isDisputeWindowActive(bytes32) (contracts/AbbababaEscrowV1.sol#846-850) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < txn.deliveredAt + txn.disputeWindow (contracts/AbbababaEscrowV1.sol#849)
+AbbababaEscrowV1.canFinalize(bytes32) (contracts/AbbababaEscrowV1.sol#852-856) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= txn.deliveredAt + txn.disputeWindow (contracts/AbbababaEscrowV1.sol#855)
+AbbababaEscrowV1.canClaimAbandoned(bytes32) (contracts/AbbababaEscrowV1.sol#858-862) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > txn.deadline + txn.abandonmentGrace (contracts/AbbababaEscrowV1.sol#861)
+AbbababaEscrowV1.canCancel(bytes32) (contracts/AbbababaEscrowV1.sol#873-877) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > txn.deadline + txn.abandonmentGrace (contracts/AbbababaEscrowV1.sol#876)
+AbbababaResolverV1._submitResolution(bytes32,AbbababaResolverV1.ResolutionTier,IAbbababaEscrowV1.DisputeOutcome,uint256,uint256,string) (contracts/AbbababaResolverV1.sol#239-276) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(resolutions[escrowId].tier == ResolutionTier.None,Already resolved) (contracts/AbbababaResolverV1.sol#247)
+AbbababaResolverV1.isResolved(bytes32) (contracts/AbbababaResolverV1.sol#319-321) uses timestamp for comparisons
+	Dangerous comparisons:
+	- resolutions[escrowId].tier != ResolutionTier.None (contracts/AbbababaResolverV1.sol#320)
+ReviewerPaymentV1.createSession(bytes32,address,uint256,address[5],uint256) (contracts/ReviewerPaymentV1.sol#165-204) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(sessions[escrowId].createdAt == 0,Session exists) (contracts/ReviewerPaymentV1.sol#172)
+	- require(bool,string)(deadline > block.timestamp,Invalid deadline) (contracts/ReviewerPaymentV1.sol#175)
+ReviewerPaymentV1.recordVote(bytes32,address) (contracts/ReviewerPaymentV1.sol#212-234) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(session.createdAt > 0,Session not found) (contracts/ReviewerPaymentV1.sol#217)
+	- require(bool,string)(! session.distributed,Already distributed) (contracts/ReviewerPaymentV1.sol#218)
+	- require(bool,string)(block.timestamp <= session.deadline,Review period ended) (contracts/ReviewerPaymentV1.sol#219)
+	- require(bool,string)(! session.hasVoted[i],Already voted) (contracts/ReviewerPaymentV1.sol#225)
+ReviewerPaymentV1.distributePayments(bytes32) (contracts/ReviewerPaymentV1.sol#241-285) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(session.createdAt > 0,Session not found) (contracts/ReviewerPaymentV1.sol#243)
+	- require(bool,string)(! session.distributed,Already distributed) (contracts/ReviewerPaymentV1.sol#244)
+	- require(bool,string)(block.timestamp > session.deadline || session.voterCount == MAX_REVIEWERS,Review period active) (contracts/ReviewerPaymentV1.sol#245-248)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: pragma
+8 different versions of Solidity are used:
+	- Version constraint ^0.8.20 is used by:
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/access/extensions/AccessControlEnumerableUpgradeable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts-upgradeable/utils/introspection/ERC165Upgradeable.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/token/ERC20/ERC20.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Address.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Arrays.sol#5)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Comparators.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Context.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Errors.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Panic.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/SlotDerivation.sol#5)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/StorageSlot.sol#5)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol#5)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/structs/EnumerableSet.sol#5)
+	- Version constraint ^0.8.22 is used by:
+		-^0.8.22 (node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol#4)
+	- Version constraint >=0.8.4 is used by:
+		->=0.8.4 (node_modules/@openzeppelin/contracts/access/IAccessControl.sol#4)
+		->=0.8.4 (node_modules/@openzeppelin/contracts/access/extensions/IAccessControlEnumerable.sol#4)
+		->=0.8.4 (node_modules/@openzeppelin/contracts/interfaces/draft-IERC6093.sol#3)
+	- Version constraint >=0.6.2 is used by:
+		->=0.6.2 (node_modules/@openzeppelin/contracts/interfaces/IERC1363.sol#4)
+		->=0.6.2 (node_modules/@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol#4)
+	- Version constraint >=0.4.16 is used by:
+		->=0.4.16 (node_modules/@openzeppelin/contracts/interfaces/IERC165.sol#4)
+		->=0.4.16 (node_modules/@openzeppelin/contracts/interfaces/IERC20.sol#4)
+		->=0.4.16 (node_modules/@openzeppelin/contracts/interfaces/draft-IERC1822.sol#4)
+		->=0.4.16 (node_modules/@openzeppelin/contracts/proxy/beacon/IBeacon.sol#4)
+		->=0.4.16 (node_modules/@openzeppelin/contracts/token/ERC20/IERC20.sol#4)
+		->=0.4.16 (node_modules/@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol#4)
+		->=0.4.16 (node_modules/@openzeppelin/contracts/utils/introspection/IERC165.sol#4)
+	- Version constraint >=0.4.11 is used by:
+		->=0.4.11 (node_modules/@openzeppelin/contracts/interfaces/IERC1967.sol#4)
+	- Version constraint ^0.8.21 is used by:
+		-^0.8.21 (node_modules/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol#4)
+	- Version constraint ^0.8.24 is used by:
+		-^0.8.24 (contracts/AbbababaEscrowV1.sol#2)
+		-^0.8.24 (contracts/AbbababaResolverV1.sol#2)
+		-^0.8.24 (contracts/AbbababaScoreV1.sol#2)
+		-^0.8.24 (contracts/MockERC20.sol#2)
+		-^0.8.24 (contracts/ReviewerPaymentV1.sol#2)
+		-^0.8.24 (contracts/interfaces/IAbbababaScore.sol#2)
+		-^0.8.24 (contracts/interfaces/IReviewerPayment.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#different-pragma-directives-are-used
+INFO:Detectors:
+Detector: cyclomatic-complexity
+AbbababaEscrowV1._executeResolution(bytes32,AbbababaEscrowV1.DisputeOutcome,uint256,uint256,AbbababaEscrowV1.ResolutionTier) (contracts/AbbababaEscrowV1.sol#526-601) has a high cyclomatic complexity (14).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+INFO:Detectors:
+Detector: missing-inheritance
+ReviewerPaymentV1 (contracts/ReviewerPaymentV1.sol#28-434) should inherit from IReviewerPayment (contracts/interfaces/IReviewerPayment.sol#11-57)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-inheritance
+INFO:Detectors:
+Detector: naming-convention
+Parameter AbbababaEscrowV1.initialize(address,address,address[])._treasury (contracts/AbbababaEscrowV1.sol#222) is not in mixedCase
+Parameter AbbababaEscrowV1.initialize(address,address,address[])._trustScore (contracts/AbbababaEscrowV1.sol#223) is not in mixedCase
+Parameter AbbababaEscrowV1.initialize(address,address,address[])._initialTokens (contracts/AbbababaEscrowV1.sol#224) is not in mixedCase
+Parameter AbbababaResolverV1.initialize(address,address)._escrow (contracts/AbbababaResolverV1.sol#122) is not in mixedCase
+Parameter AbbababaScoreV1.initialize(address,address,address)._usdc (contracts/AbbababaScoreV1.sol#192) is not in mixedCase
+Parameter AbbababaScoreV1.initialize(address,address,address)._treasury (contracts/AbbababaScoreV1.sol#192) is not in mixedCase
+Parameter AbbababaScoreV1.reinitializeV2(address,address)._usdc (contracts/AbbababaScoreV1.sol#217) is not in mixedCase
+Parameter AbbababaScoreV1.reinitializeV2(address,address)._treasury (contracts/AbbababaScoreV1.sol#217) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: too-many-digits
+AbbababaEscrowV1.slitherConstructorConstantVariables() (contracts/AbbababaEscrowV1.sol#40-888) uses literals with too many digits:
+	- MIN_TIER2_FEE = 1000000 (contracts/AbbababaEscrowV1.sol#92)
+AbbababaEscrowV1.slitherConstructorConstantVariables() (contracts/AbbababaEscrowV1.sol#40-888) uses literals with too many digits:
+	- MIN_TIER3_FEE = 5000000 (contracts/AbbababaEscrowV1.sol#93)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#too-many-digits
+INFO:Slither:. analyzed (43 contracts with 101 detectors), 38 result(s) found

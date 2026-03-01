@@ -1,0 +1,15 @@
+node_modules/
+artifacts/
+cache/
+foundry-out/
+lib/
+.certora_internal/
+coverage.json
+coverage/
+crytic-export/
+corpus/
+echidna-results/
+gambit_out/
+logs/
+*.log
+.env

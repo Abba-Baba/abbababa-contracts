@@ -1,0 +1,27 @@
+{
+  "network": "base",
+  "chainId": 8453,
+  "deployer": "0x73a7f88ccdF7E172EcAb321500cb7C77C81fD040",
+  "treasury": "0xa386881e9C8838D9839856d09cF269E210ce9B49",
+  "contracts": {
+    "scoreV2": {
+      "proxy": "0xe38cD0a815384e52076E300c16e94eb227B4E42d",
+      "implementation": "0xA877A18cA93bbff25eE6f12aa28129a41c95CCb9"
+    },
+    "escrowV2": {
+      "proxy": "0xC2C75e9F03Cb41a35655a2d8c276C34E4888c9d4",
+      "implementation": "0xC012C1fD297b4Cc564f4CF846CA043684615A989"
+    },
+    "resolverV2": {
+      "proxy": "0xD86b146Ed091b59cE050B9d40f8e2760f14Ab635",
+      "implementation": "0x133029184EC460F661d05b0dC57BFC916b4AB0eB"
+    }
+  },
+  "tokens": {
+    "USDC": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "WETH": "0x4200000000000000000000000000000000000006",
+    "USDT": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+    "DAI": "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"
+  },
+  "timestamp": "2026-03-01T01:52:18.069Z"
+}

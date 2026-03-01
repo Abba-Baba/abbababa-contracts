@@ -1,0 +1,24 @@
+{
+  "network": "baseSepolia",
+  "chainId": 84532,
+  "deployer": "0x73a7f88ccdF7E172EcAb321500cb7C77C81fD040",
+  "treasury": "0x73a7f88ccdF7E172EcAb321500cb7C77C81fD040",
+  "contracts": {
+    "scoreV2": {
+      "proxy": "0x15a43BdE0F17A2163c587905e8E439ae2F1a2536",
+      "implementation": "0xb6860Af03bb0FbD9b63322a7EbDaC29fd9aB7f7E"
+    },
+    "escrowV2": {
+      "proxy": "0x1Aed68edafC24cc936cFabEcF88012CdF5DA0601",
+      "implementation": "0x963707Fc16F0c3E3f660654dD906cfA41bf567d3"
+    },
+    "resolverV2": {
+      "proxy": "0x41Be690C525457e93e13D876289C8De1Cc9d8B7A",
+      "implementation": "0x11F4cD45599ee4c3C89dfF7DC45be5d2516854eC"
+    }
+  },
+  "tokens": {
+    "USDC": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+  },
+  "timestamp": "2026-02-14T18:28:20.195Z"
+}
